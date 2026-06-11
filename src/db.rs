@@ -1,11 +1,31 @@
-use sqlx::MySqlPool;
+use sqlx::mysql::{MySqlPoolOptions, MySqlPool};
 use std::sync::OnceLock;
 
 pub static DB_POOL: OnceLock<MySqlPool> = OnceLock::new();
 
 pub async fn init_pool() -> anyhow::Result<&'static MySqlPool> {
+    let url_no_db = "mysql://root:root@127.0.0.1:3306";
+    let pool_tmp = MySqlPoolOptions::new()
+        .max_connections(5)
+        .acquire_timeout(std::time::Duration::from_secs(5))
+        .connect(url_no_db)
+        .await?;
+
+    sqlx::query("CREATE DATABASE IF NOT EXISTS `abc` DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci")
+        .execute(&pool_tmp)
+        .await?;
+    pool_tmp.close().await;
+
     let url = "mysql://root:root@127.0.0.1:3306/abc";
-    let pool = MySqlPool::connect(url).await?;
+    let pool = MySqlPoolOptions::new()
+        .max_connections(10)
+        .min_connections(1)
+        .acquire_timeout(std::time::Duration::from_secs(15))
+        .idle_timeout(std::time::Duration::from_secs(30))
+        .connect(url)
+        .await?;
+
+    let _ = pool.acquire().await?;
 
     sqlx::query(
         r#"CREATE TABLE IF NOT EXISTS `user` (

@@ -5,9 +5,13 @@ mod common_result;
 mod db;
 mod user;
 mod student;
+mod auth;
+mod auth_module;
+mod test_module;
 
 use rocket::serde::json::Json;
 
+use crate::auth::fairing::auth_fairing;
 use crate::common_result::CommonResult;
 
 #[get("/")]
@@ -27,7 +31,10 @@ fn rocket() -> _ {
     });
 
     rocket::build()
+        .attach(auth_fairing())
         .mount("/", rocket::routes![index])
         .mount("/", user::controller::routes())
         .mount("/", student::controller::routes())
+        .mount("/auth", auth_module::controller::routes())
+        .mount("/test", test_module::routes())
 }
