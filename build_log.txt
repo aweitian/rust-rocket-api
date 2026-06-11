@@ -1,0 +1,20 @@
+﻿cargo :    Compiling proc-macro2 v1.0.106
+所在位置 行:1 字符: 155
++ ... ce target }; $env:CARGO_BUILD_JOBS="1"; cargo build -j 1 2>&1 | Out-F ...
++                                             ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling proc-macro2 v1.0.106 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+error: failed to run custom build command for `proc-macro2 v1.0.106`
+
+Caused by:
+  process didn't exit successfully: `D:\a\rust\10\hello-rocket\target\debug\bui
+ld\proc-macro2-f29c3a04cd092e27\build-script-build` (exit code: 101)
+  --- stderr
+
+  thread 'main' (11932) panicked at /rustc/ac68faa20c58cbccd01ee7208bf3b6e93a7d
+7f96/library\std\src\sys\process\mod.rs:67:17:
+  called `Result::unwrap()` on an `Err` value: Os { code: 0, kind: Uncategorize
+d, message: "鎿嶄綔鎴愬姛瀹屾垚銆? }
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
